@@ -104,3 +104,16 @@ Issue 28C = 2021-07-20).
 `web.archive.org/cdx/search/cdx` filtrando por el directorio de descargas antes de dar la
 replicación por imposible. Y verificar siempre la identidad de lo descargado con metadatos
 internos del propio fichero, no con el nombre.
+
+---
+
+## L8 — No editar la tesis sin permiso explícito: proponer los cambios en un md aparte
+
+**Qué pasó.** Se pidió «haz los cambios» para el análisis FDI y se editaron los capítulos
+de la tesis en el repo, y se iba a subir a Overleaf. El usuario corrigió: la tesis aún no
+se cambia; los cambios se entregan en un md aparte.
+
+**Regla.** El documento de la tesis (repo y Overleaf) es del usuario y de su director.
+Código y resultados nuevos sí se pueden agregar, pero el texto de la tesis se propone en un
+archivo aparte (p. ej. `CAMBIOS_TESIS_*.md`) con el LaTeX listo para pegar, salvo que el
+usuario pida de forma explícita editar la tesis.

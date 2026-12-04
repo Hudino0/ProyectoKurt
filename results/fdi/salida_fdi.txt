@@ -1,0 +1,105 @@
+
+==============================================================================
+DATOS Y CONJUNTO DE EVALUACION
+==============================================================================
+EEDB 2019: 563 motores -> 394 entrenamiento, 84 validacion, 85 test
+EEDB 2021: 773 motores, de los cuales 563 ya estan en 2019 y 210 son nuevos
+Conjunto sano no visto para evaluar el detector: 295 motores (test 2019 + nuevos 2021)
+
+==============================================================================
+ENTRENAMIENTO
+==============================================================================
+  GPR exponencial ajustado en 22.2 s
+  SVM cuadratica ajustada en 0.1 s
+  MLP (trainlm, 3 semillas) ajustado en 1.1 s
+
+==============================================================================
+E0. FALSAS ALARMAS CON MOTORES SANOS (z = 2.58, nominal 1 %)
+==============================================================================
+sigma calibrado con entrenamiento (como el articulo) vs con validacion.
+FAR desglosada: test 2019 / motores nuevos 2021. sigma robusta = 1.4826*MAD.
+Modelo            Res.  sig train    FAR sig valid    FAR     (19 / 21)  sig MAD    FAR  MAPE%
+GPR exponencial   abs    3.12e-05  50.5%    0.0978   0.7%    1.2/0.5    0.00528  28.8%   1.57
+GPR exponencial   rel     0.00144  50.8%      9.42   0.3%    0.0/0.5      0.383  23.7%   1.57
+SVM cuadratica    abs      0.0925   2.7%     0.106   2.4%    0.0/3.3     0.0901   2.7%  10.00
+SVM cuadratica    rel        25.2   2.4%      29.2   2.4%    2.4/2.4       6.01  22.0%  10.00
+MLP trainlm       abs       0.046   6.4%      0.05   6.4%    7.1/6.2     0.0336  10.5%   4.11
+MLP trainlm       rel         3.9   6.1%      5.87   4.4%    3.5/4.8       2.37  14.2%   4.11
+
+==============================================================================
+E1. DEGRADACION PROGRESIVA DEL FUEL FLOW T/O (sigma de validacion)
+==============================================================================
+Modelo            Residuo     Pd 2%   Pd 5%  Pd 10%  delta Pd>=50%  delta Pd>=90%
+GPR exponencial   abs          1.0%    3.4%   22.4%         > 20 %         > 20 %
+GPR exponencial   rel          0.3%    0.3%    0.3%         > 20 %         > 20 %
+SVM cuadratica    abs          2.4%    3.4%   16.6%         > 20 %         > 20 %
+SVM cuadratica    rel          2.4%    2.4%    2.7%         > 20 %         > 20 %
+MLP trainlm       abs          7.8%   22.7%   44.1%           12 %         > 20 %
+MLP trainlm       rel          5.4%    5.8%    7.5%           16 %         > 20 %
+
+Deteccion de una degradacion del 5 % por tamano de motor (MLP):
+  pequeno  (<1 kg/s)   n= 124   abs:   2.4%   rel:   7.3%
+  mediano (1-2 kg/s)   n=  55   abs:   5.5%   rel:   1.8%
+  grande   (>2 kg/s)   n= 116   abs:  52.6%   rel:   6.0%
+
+==============================================================================
+E2. RUIDO EN SENSORES (Monte Carlo, 200 repeticiones)
+==============================================================================
+Sigma base: T=0.5 K, p=0.1 kPa, humedad=5 % rel, caudal=0.5 % rel
+Modelo            Residuo     k      FAR    Pd 5%   Pd 10%
+GPR exponencial   abs         0     0.7%     3.4%    22.4%
+GPR exponencial   abs         1     0.8%     3.1%    22.1%
+GPR exponencial   abs         2     0.9%     3.3%    21.1%
+GPR exponencial   abs         4     1.5%     4.9%    19.8%
+GPR exponencial   rel         0     0.3%     0.3%     0.3%
+GPR exponencial   rel         1     0.4%     0.2%     0.3%
+GPR exponencial   rel         2     0.6%     0.3%     0.3%
+GPR exponencial   rel         4     1.2%     0.7%     1.0%
+SVM cuadratica    abs         0     2.4%     3.4%    16.6%
+SVM cuadratica    abs         1     2.5%     3.6%    16.4%
+SVM cuadratica    abs         2     2.6%     4.0%    16.8%
+SVM cuadratica    abs         4     4.2%     6.1%    18.9%
+SVM cuadratica    rel         0     2.4%     2.4%     2.7%
+SVM cuadratica    rel         1     1.7%     2.2%     2.6%
+SVM cuadratica    rel         2     1.7%     2.0%     2.4%
+SVM cuadratica    rel         4     2.0%     2.3%     2.6%
+MLP trainlm       abs         0     6.4%    22.7%    44.1%
+MLP trainlm       abs         1     6.5%    23.4%    44.7%
+MLP trainlm       abs         2     6.9%    23.7%    45.4%
+MLP trainlm       abs         4     8.8%    23.8%    45.2%
+MLP trainlm       rel         0     4.4%     5.8%     7.5%
+MLP trainlm       rel         1     4.5%     6.0%     9.2%
+MLP trainlm       rel         2     4.6%     6.0%     9.9%
+MLP trainlm       rel         4     4.8%     6.0%    12.3%
+
+==============================================================================
+E3. SESGO DE UN SENSOR AMBIENTAL (falla de sensor, motor sano)
+==============================================================================
+Falsas alarmas cuando el sensor reporta un valor desplazado.
+GPR exponencial   abs   T sesgo (K) ->   0:  0.7%   2:  1.0%   5:  1.4%  10:  4.1%  15:  5.1%  20:  8.5% 
+                        p sesgo (kPa)->   0:  0.7%   1:  0.7%   2:  9.8%   5: 41.4%  10: 69.8% 
+GPR exponencial   rel   T sesgo (K) ->   0:  0.3%   2:  0.3%   5:  0.3%  10:  1.0%  15:  4.4%  20:  5.8% 
+                        p sesgo (kPa)->   0:  0.3%   1:  2.4%   2:  6.8%   5: 35.6%  10: 58.0% 
+SVM cuadratica    abs   T sesgo (K) ->   0:  2.4%   2:  2.7%   5:  2.7%  10:  6.1%  15: 22.7%  20: 30.5% 
+                        p sesgo (kPa)->   0:  2.4%   1:  3.7%   2: 12.5%   5: 60.7%  10: 96.9% 
+SVM cuadratica    rel   T sesgo (K) ->   0:  2.4%   2:  2.4%   5:  2.7%  10:  4.1%  15:  9.8%  20: 13.2% 
+                        p sesgo (kPa)->   0:  2.4%   1:  0.0%   2:  0.0%   5:  0.0%  10:  8.8% 
+MLP trainlm       abs   T sesgo (K) ->   0:  6.4%   2:  6.1%   5:  5.8%  10:  5.8%  15:  8.8%  20: 10.5% 
+                        p sesgo (kPa)->   0:  6.4%   1:  7.5%   2:  8.8%   5: 35.9%  10: 71.2% 
+MLP trainlm       rel   T sesgo (K) ->   0:  4.4%   2:  4.4%   5:  4.1%  10:  4.1%  15:  5.4%  20: 12.5% 
+                        p sesgo (kPa)->   0:  4.4%   1:  5.1%   2:  6.1%   5: 21.7%  10: 57.6% 
+
+==============================================================================
+E4. CURVAS ROC PARA UNA DEGRADACION DEL 5 %
+==============================================================================
+AUC y deteccion con el umbral que da 5 % de falsas alarmas (comparacion
+justa: todos los detectores operan con la misma FAR).
+Modelo            Res.   AUC 2%  AUC 5%  AUC 10%  Pd 5%@FAR5  Pd 10%@FAR5
+GPR exponencial   abs     0.811   0.898    0.944       30.5%        46.1%
+GPR exponencial   rel     0.840   0.915    0.962       10.5%        94.6%
+SVM cuadratica    abs     0.504   0.607    0.744        7.5%        29.5%
+SVM cuadratica    rel     0.502   0.561    0.674        5.8%         7.1%
+MLP trainlm       abs     0.591   0.723    0.866       14.6%        43.4%
+MLP trainlm       rel     0.578   0.722    0.887        6.8%        18.3%
+
+Figuras: results/figures/fdi_degradacion.png, fdi_roc.png, fdi_residuo_mlp.png
